@@ -14,7 +14,7 @@ export const bots = [
     inviteUrl:
       'https://qun.qq.com/qunpro/robot/qunshare?robot_appid=1906746711&robot_uin=4012463783',
     qr: 'images/bots/4012463783-qr.svg',
-    note: '支持 B 站、微博、抖音等平台的订阅推送，具体能力以群内实际回复为准。',
+    note: '当前仅开放 B 站直播与动态订阅；其他平台由维护人员正在加紧接入。',
   },
 ]
 

@@ -1,12 +1,16 @@
 ---
 title: YouTube
-description: 订阅 YouTube 频道的直播与视频动态提醒。
+description: 维护人员正在加紧接入：后续将支持 YouTube 频道直播与视频动态提醒（当前未开放）。
 updated: 2026-12-19
 order: 40
 tags: YouTube, 直播, 视频
+status: 维护人员正在加紧接入
 ---
 
-DDBOT 支持订阅 YouTube 频道。订阅对象可以是频道的 `UC` 开头的频道 ID，也可以是 `@handle` 形式的频道标识。
+> [!CAUTION]
+> **维护人员正在加紧接入。** YouTube 暂未开放，以下命令和说明仅作后续介绍，当前无法在本服务中使用。
+
+YouTube 后续将支持订阅频道。订阅对象可以是频道的 `UC` 开头的频道 ID，也可以是 `@handle` 形式的频道标识。
 
 ## 常用命令
 

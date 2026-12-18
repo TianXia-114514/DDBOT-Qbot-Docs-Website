@@ -94,6 +94,7 @@ const requiredDocs = [
   '/legal/privacy',
   '/legal/terms',
   '/legal/open-source',
+  '/legal/about',
 ]
 
 for (const required of requiredDocs) {
@@ -111,9 +112,18 @@ for (const doc of docs) {
   if (!Number.isFinite(Number(doc.data.order)) || !doc.data.order) {
     fail(`${doc.relative} 缺少 frontmatter order。`)
   }
+  if (doc.section === 'platforms') {
+    const expectedStatus = doc.slug === 'bilibili' ? '已开放' : '维护人员正在加紧接入'
+    if (doc.data.status !== expectedStatus) {
+      fail(`${doc.relative} 的 status 应为“${expectedStatus}”。`)
+    }
+  }
 
   const visible = visibleMarkdown(doc.body)
   if (/^#\s+/m.test(visible)) fail(`${doc.relative} 正文不应使用一级标题，标题由页面统一渲染。`)
+  if (doc.section === 'platforms' && doc.slug !== 'bilibili' && !visible.includes('维护人员正在加紧接入')) {
+    fail(`${doc.relative} 缺少醒目的“维护人员正在加紧接入”提示。`)
+  }
 
   const linksOnly = visible.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')
   for (const match of linksOnly.matchAll(/\]\((\/[^)#?\s]+)(?:[?#][^)]*)?\)/g)) {
@@ -140,6 +150,11 @@ const requiredPhrases = [
   '不得用于盈利',
   'AI',
   '违法违规',
+  '维护人员正在加紧接入',
+  '不存在所属关系',
+  '公益性公开服务',
+  'DDBOT 项目交流群',
+  '上海睿尔智创网络科技有限公司',
 ]
 for (const phrase of requiredPhrases) {
   if (!joinedContent.includes(phrase)) fail(`文档内容缺少关键说明：${phrase}`)
@@ -153,8 +168,17 @@ for (const value of [
   '755612788',
   'https://github.com/cnxysoft/DDBOT-WSa/tree/next-dev',
   'https://github.com/TianXia-114514/DDBOT-Qbot-Docs-Website',
+  '上海睿尔智创网络科技有限公司',
+  '不存在所属关系',
+  '公益性公开服务',
 ]) {
   if (!siteSource.includes(value)) fail(`site.js 缺少必要信息：${value}`)
+}
+if (joinedContent.includes('DDBOT 社群')) {
+  fail('文档中不应再使用“DDBOT 社群”作为服务主体，应写运营公司或 DDBOT 项目。')
+}
+if (joinedContent.includes('DDBOT 交流群')) {
+  fail('交流群应写作“DDBOT 项目交流群”，并注明其属于 DDBOT 项目。')
 }
 
 const botsSource = await readFile(path.join(root, 'src/data/bots.js'), 'utf8')

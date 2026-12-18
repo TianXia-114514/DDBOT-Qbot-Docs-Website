@@ -16,7 +16,7 @@ const inputEl = ref(null)
 const resultEls = ref([])
 const results = computed(() => searchDocs(query.value))
 
-const hotQueries = ['B 站订阅', '主动消息', '@全体', '微博', '抖音', '管理员权限']
+const hotQueries = ['B 站订阅', '主动消息', '@全体', '平台接入', '管理员权限', '隐私协议']
 const sectionIcons = {
   guide: 'book',
   platforms: 'broadcast',

@@ -89,12 +89,14 @@ onBeforeUnmount(() => {
           </a>
           <RouterLink to="/legal/privacy">隐私协议</RouterLink>
           <RouterLink to="/legal/terms">服务协议</RouterLink>
+          <RouterLink to="/legal/about">运营声明</RouterLink>
         </nav>
       </div>
 
       <div class="footer-extra">
-        <span>本服务由 DDBOT 社群免费公开提供，不得用于盈利或违法违规用途。</span>
+        <span>{{ site.disclaimer }}</span>
         <span class="footer-groups">
+          <span class="footer-group-note">{{ site.groupNotice }}</span>
           <span v-for="group in site.groups" :key="group.number" class="footer-group">
             {{ group.name }}：{{ group.number }}
           </span>

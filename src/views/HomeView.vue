@@ -75,7 +75,7 @@ const essentials = [
 
 const stats = [
   { value: String(bots.length), label: '当前开放机器人', hint: '扫码添加到群聊' },
-  { value: String(site.groups.length), label: 'DDBOT 交流群', hint: '使用问题可加群交流' },
+  { value: String(site.groups.length), label: 'DDBOT 项目交流群', hint: '项目群，非本站官方群' },
   { value: String(docCount), label: '篇使用文档', hint: '按主题持续整理' },
   { value: '免费', label: '公开提供服务', hint: '不得用于盈利' },
 ]
@@ -90,6 +90,14 @@ function platformIcon(slug) {
     'other-platforms': 'plus',
   }
   return icons[slug] || 'broadcast'
+}
+
+function isPlatformOpen(doc) {
+  return doc.status === '已开放'
+}
+
+function platformStatus(doc) {
+  return doc.status || '维护人员正在加紧接入'
 }
 
 function scrollToBots() {
@@ -114,8 +122,8 @@ onMounted(() => {
           <span class="gradient-text">使用文档</span>
         </h1>
         <p class="hero-lead">
-          从添加机器人、开启主动消息，到订阅 B 站、微博、抖音等平台的推送提醒，
-          这里整理了群管理员日常使用需要的内容。跟着步骤设置，就能在群聊里收到更新。
+          从添加机器人、开启主动消息，到订阅 B 站主播的直播与动态提醒，
+          这里整理了群管理员日常使用需要的内容。当前仅开放 B 站订阅，其他平台由维护人员正在加紧接入。
         </p>
 
         <div class="hero-actions">
@@ -140,8 +148,8 @@ onMounted(() => {
 
         <ul class="hero-points">
           <li><Icon name="check" :size="15" />QQ 官方机器人</li>
-          <li><Icon name="check" :size="15" />多平台订阅推送</li>
-          <li><Icon name="check" :size="15" />免费公开提供</li>
+          <li><Icon name="check" :size="15" />当前仅 B 站订阅</li>
+          <li><Icon name="check" :size="15" />免费公益提供</li>
         </ul>
       </div>
 
@@ -190,7 +198,7 @@ onMounted(() => {
           <span class="section-icon"><Icon name="sparkles" :size="19" /></span>
           <div>
             <p class="section-eyebrow">站点概览</p>
-            <h2 id="overview-title">一眼了解 DDBOT 推送服务</h2>
+            <h2 id="overview-title">一眼了解本站推送服务</h2>
           </div>
         </div>
         <p class="section-note">使用前建议先阅读主动消息与群权限说明。</p>
@@ -283,7 +291,9 @@ onMounted(() => {
             <h2 id="platform-title">选择要订阅的平台</h2>
           </div>
         </div>
-        <p class="section-note">不同平台支持的类型不同，实际以群内机器人回复为准。</p>
+        <p class="section-note">
+          当前仅开放 B 站订阅；微博、抖音等其他平台由维护人员正在加紧接入。
+        </p>
       </div>
 
       <div class="platform-grid">
@@ -292,10 +302,19 @@ onMounted(() => {
           :key="doc.path"
           :to="doc.path"
           class="platform-card"
+          :class="{ 'is-upcoming': !isPlatformOpen(doc) }"
         >
           <div class="platform-card-top">
             <span class="platform-icon"><Icon :name="platformIcon(doc.slug)" :size="20" /></span>
-            <Icon name="arrow-right" :size="16" class="platform-arrow" />
+            <span class="platform-card-meta">
+              <span
+                class="platform-status"
+                :class="isPlatformOpen(doc) ? 'is-open' : 'is-coming'"
+              >
+                {{ platformStatus(doc) }}
+              </span>
+              <Icon name="arrow-right" :size="16" class="platform-arrow" />
+            </span>
           </div>
           <h3>{{ doc.title }}</h3>
           <p>{{ doc.description }}</p>
@@ -303,6 +322,28 @@ onMounted(() => {
             <span v-for="tag in doc.tags.slice(0, 4)" :key="tag">{{ tag }}</span>
           </div>
         </RouterLink>
+      </div>
+    </section>
+
+    <section class="content-section relation-section" aria-labelledby="relation-title">
+      <div class="relation-card">
+        <span class="relation-icon"><Icon name="shield" :size="20" /></span>
+        <div class="relation-copy">
+          <span class="relation-eyebrow">独立运营声明</span>
+          <h2 id="relation-title">本站与 DDBOT 项目相互独立</h2>
+          <p>
+            本站及本机器人服务由 <strong>{{ site.company.name }}</strong> 独立提供，
+            与 DDBOT 项目及其作者、维护者不存在所属关系；仅面向不方便自行部署的用户提供公益性公开服务。
+          </p>
+          <p>
+            本站不收取费用，也不得用于盈利。DDBOT 项目交流群属于 DDBOT 项目，
+            不是本站或本机器人的官方群。
+          </p>
+          <RouterLink class="section-link relation-link" to="/legal/about">
+            查看运营与独立性声明
+            <Icon name="arrow-right" :size="15" />
+          </RouterLink>
+        </div>
       </div>
     </section>
 
@@ -326,7 +367,9 @@ onMounted(() => {
         <span class="section-icon"><Icon name="message" :size="19" /></span>
         <div>
           <h2>还有问题？</h2>
-          <p>先查看常见问题，或到 DDBOT 交流群与其他使用者一起交流。</p>
+          <p>
+            先查看常见问题，或到 DDBOT 项目交流群交流；该群属于 DDBOT 项目，不是本站官方群。
+          </p>
         </div>
       </div>
       <div class="help-actions">

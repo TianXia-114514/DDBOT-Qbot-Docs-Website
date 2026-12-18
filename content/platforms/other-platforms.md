@@ -1,12 +1,16 @@
 ---
 title: 其他平台
-description: AcFun、斗鱼、虎牙、Twitter/X、Twitch、小黑盒、TwitCasting 等平台的订阅方式。
+description: 维护人员正在加紧接入：AcFun、斗鱼、虎牙、Twitter/X、Twitch、小黑盒、TwitCasting 等平台的后续接入说明。
 updated: 2026-12-19
 order: 60
 tags: 平台汇总, 直播, 动态
+status: 维护人员正在加紧接入
 ---
 
-除了独立的 B 站、微博、抖音、YouTube 和小红书页面，DDBOT 还支持以下平台。使用方式相同，通过 `-s` 指定站点，后面跟着该平台的账号标识。
+> [!CAUTION]
+> **维护人员正在加紧接入。** 除 B 站外，下列平台暂未开放，以下命令和说明仅作后续介绍，当前无法在本服务中使用。
+
+除了独立的 B 站页面，其他平台也将在后续逐步接入。使用方式相同，通过 `-s` 指定站点，后面跟着该平台的账号标识。
 
 ## 命令格式
 

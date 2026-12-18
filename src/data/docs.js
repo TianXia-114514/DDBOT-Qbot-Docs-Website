@@ -18,7 +18,7 @@ export const SECTIONS = [
     id: 'platforms',
     title: '平台指南',
     icon: 'broadcast',
-    description: '各平台订阅命令、支持类型与注意事项。',
+    description: '当前仅开放 B 站，其他平台接入进度与后续说明。',
   },
   {
     id: 'settings',
@@ -30,7 +30,7 @@ export const SECTIONS = [
     id: 'legal',
     title: '关于与协议',
     icon: 'shield',
-    description: '服务协议、隐私说明及开源项目信息。',
+    description: '运营声明、服务协议、隐私说明及开源项目信息。',
   },
 ]
 
@@ -73,6 +73,7 @@ const parsedDocs = Object.entries(modules).map(([filePath, raw]) => {
     description: data.description || '',
     updated: data.updated || '',
     order: Number(data.order || 999),
+    status: data.status || '',
     tags,
     source: body,
     plainText,
