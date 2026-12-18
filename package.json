@@ -5,7 +5,7 @@
   "type": "module",
   "description": "DDBOT 公开 QQ 官方机器人文档站（Vue 3 + Vite 纯静态站点）",
   "engines": {
-    "node": "^20.19.0 || >=22.12.0"
+    "node": "22.x"
   },
   "scripts": {
     "qr": "node scripts/generate-qr.mjs",

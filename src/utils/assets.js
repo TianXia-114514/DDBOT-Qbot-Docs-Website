@@ -1,4 +1,4 @@
-// 把站内资源路径解析到当前部署基址下，兼容 GitHub Pages 的项目子路径。
+// 把站内资源路径解析到当前部署基址下，兼容自定义域名和子路径部署。
 export function assetUrl(path) {
   if (!path) return ''
   const value = String(path)

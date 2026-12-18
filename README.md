@@ -1,6 +1,6 @@
 # DDBOT QQ 官方机器人文档站
 
-面向公开使用的 QQ 官方机器人用户的静态文档站，使用 Vue 3 + Vite 构建，部署在 GitHub Pages。
+面向公开使用的 QQ 官方机器人用户的静态文档站，使用 Vue 3 + Vite 构建，通过阿里云 ESA Pages 发布。
 
 - 站点域名：`https://ddbot.ocsp.vip`
 - 文档内容：`content/` 下的 Markdown
@@ -12,7 +12,7 @@
 
 ## 本地开发
 
-环境要求：Node.js 20.19+（或 22.12+），本项目在 Node.js 24.21.0 上验证。npm 11 可直接使用。
+环境要求：Node.js 22.x（`package.json` 的 `engines.node` 会供 ESA Pages 选择构建版本）；本项目在 Node.js 24.21.0 上也能正常构建和检查（npm 可能提示 `EBADENGINE` 警告，但不影响使用）。npm 11 可直接使用。
 
 ```bash
 npm install
@@ -43,19 +43,19 @@ docs-website/
 ├─ public/                  原样复制的静态资源
 │  ├─ images/bots/          机器人头像和二维码
 │  ├─ images/guides/        后续补充的指引图片
-│  ├─ CNAME                  GitHub Pages 自定义域名
 │  └─ favicon.svg           站点图标
 ├─ scripts/
 │  ├─ generate-qr.mjs       本地生成二维码
 │  ├─ fetch-avatars.mjs     下载机器人头像
 │  └─ check-site.mjs        发布前内容检查
+├─ esa.jsonc                阿里云 ESA Pages 构建与路由配置
 ├─ src/
 │  ├─ components/           顶部导航、搜索、公告、机器人卡片等
 │  ├─ data/                 站点信息、机器人配置、公告
 │  ├─ utils/                Markdown 渲染与图标
 │  ├─ views/                首页与文档页
 │  └─ styles.css            全站主题和组件样式
-└─ .github/workflows/       GitHub Pages 自动部署
+└─ vite.config.js           Vite 构建配置
 ```
 
 ## 编辑文档
@@ -188,25 +188,34 @@ tags: 入门, 主动消息
 
 隐私协议和服务协议已覆盖数据隐私、AI 处理、第三方服务、安全与保留期限、用户权利、免费公开不得盈利、禁止违法违规内容等主题。这些内容涉及运营信息，修改前请确认与实际服务一致。
 
-## 构建与 GitHub Pages 部署
+## 构建与阿里云 ESA Pages 部署
 
-`npm run build` 输出到 `dist/`。`vite.config.js` 使用相对资源路径 `base: './'`，路由使用 hash 模式，因此静态托管在 GitHub Pages 子路径或自定义域名下都可以正常刷新和跳转。
+本项目使用**阿里云 ESA（边缘安全加速）的“函数和 Pages”**发布，不使用 GitHub Pages。仓库中不保留 GitHub Pages 工作流或 `public/CNAME`；GitHub 仅用于托管代码，ESA Pages 从该仓库拉取代码并按根目录的 `esa.jsonc` 构建。
 
-仓库已经包含 `.github/workflows/pages.yml`：
+`npm run build` 输出到 `dist/`。`vite.config.js` 使用相对资源路径 `base: './'`，路由使用 hash 模式，因此静态产物在 ESA Pages 的测试域名、自定义域名或任意子路径下都可以正常加载和刷新。
 
-- 推送到 `main` 或手动触发时执行；
-- 使用 Node.js 22，执行 `npm ci`、`npm run verify`；
-- 通过 GitHub Pages Actions 上传 `dist/` 并部署。
+仓库根目录的 `esa.jsonc` 是正式构建配置（优先级高于 ESA 控制台）：
 
-上线前需要：
+| 配置项 | 值 | 说明 |
+| --- | --- | --- |
+| `name` | `ddbot-qbot-docs-website` | ESA Pages 项目名，可在控制台沿用该名称 |
+| `installCommand` | `npm ci` | 按 `package-lock.json` 确定性安装依赖 |
+| `buildCommand` | `npm run build` | 构建产出到 `dist/` |
+| `assets.directory` | `./dist` | 静态资源目录 |
+| `assets.notFoundStrategy` | `singlePageApplication` | 未匹配路径回退到 `index.html` |
 
-1. 把仓库的分支设为 `main`（或修改工作流的分支名）。
-2. 在仓库 `Settings → Pages` 把 Source 设为 **GitHub Actions**。
-3. 在 Pages 设置中填写自定义域名 `ddbot.ocsp.vip`；`public/CNAME` 会随构建产物发布。
-4. 在域名解析中添加 CNAME 记录：`ddbot.ocsp.vip` → `tianxia-114514.github.io`，并按 Pages 提示开启 HTTPS。
-5. 等待 Actions 的 `Deploy docs site to GitHub Pages` 完成，再检查首页、`/#/guide/quick-start` 和资源请求。
+这是纯静态站点，不需要边缘函数，因此没有配置 `entry`。构建产物使用带哈希的资源文件名，更新文档后重新部署即可，不需要手动修改资源路径。
 
-正式发布前建议在本地执行一次 `npm run verify`，确认 18 篇文档、站内链接和静态资源检查全部通过。
+### 发布步骤
+
+1. 确认代码已推送到 GitHub 的 `main` 分支。
+2. 登录 [ESA 控制台](https://esa.console.alibabacloud.com/)，在左侧进入 **边缘计算和 AI → 函数和 Pages → 创建**，按控制台提示授权并导入 `TianXia-114514/DDBOT-Qbot-Docs-Website` 仓库。
+3. 生产分支选择 `main`。仓库已有 `esa.jsonc` 时，ESA 会自动读取其中的构建配置；如果控制台此时仍要求查看或填写，请与上表保持一致（静态资源目录 `./dist`，Node.js 版本 `22.x`）。
+4. 点击开始部署并等待构建完成。首次通过后，ESA 会提供仅供测试的公共域名；按控制台要求附加 access token（有效期约 60 分钟）后才能访问，正式访问请绑定自定义域名。
+5. 在 Pages 详情的“域名”页签选择“添加域名”，填写 `ddbot.ocsp.vip`。该域名需要归属于当前账号下的可用 ESA 站点。NS 接入时，ESA 会自动添加 DNS 记录，通常约 1 分钟生效；CNAME 接入时，需要到域名 DNS 服务商处添加控制台给出的 CNAME 记录，并等待 CNAME 状态变为已配置。自定义域名会继承站点配置，HTTPS 取决于站点是否已启用 SSL/TLS。
+6. 部署后用浏览器检查首页、`/#/guide/quick-start`、公告弹窗和机器人二维码。之后每次推送到 `main` 都会自动触发 ESA Pages 重新构建。
+
+正式发布前建议在本地执行一次 `npm run verify`，确认文档、站内链接和静态资源检查全部通过。修改内容后，如果没有上传指引图片，原有占位注释不会影响页面显示。
 
 ## GPG 签名与敏感信息
 

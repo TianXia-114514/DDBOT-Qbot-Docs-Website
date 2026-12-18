@@ -168,10 +168,40 @@ if (!(await exists(path.join(root, 'public/images/guides')))) {
   fail('缺少 public/images/guides 目录。')
 }
 
-const cnameFile = path.join(root, 'public/CNAME')
-if (!(await exists(cnameFile))) fail('缺少 public/CNAME。')
-else if ((await readFile(cnameFile, 'utf8')).trim() !== 'ddbot.ocsp.vip') {
-  fail('public/CNAME 不是 ddbot.ocsp.vip。')
+const esaConfigPath = path.join(root, 'esa.jsonc')
+if (!(await exists(esaConfigPath))) {
+  fail('缺少 esa.jsonc（阿里云 ESA Pages 构建配置）。')
+} else {
+  let config
+  try {
+    config = JSON.parse(await readFile(esaConfigPath, 'utf8'))
+  } catch (error) {
+    fail(`esa.jsonc 不是有效的 JSON：${error.message}`)
+  }
+  if (config) {
+    if (config.name !== 'ddbot-qbot-docs-website') {
+      fail('esa.jsonc 的 name 应为 ddbot-qbot-docs-website。')
+    }
+    if (config.installCommand !== 'npm ci') {
+      fail('esa.jsonc 的 installCommand 应为 npm ci。')
+    }
+    if (config.buildCommand !== 'npm run build') {
+      fail('esa.jsonc 的 buildCommand 应为 npm run build。')
+    }
+    if (config.assets?.directory !== './dist') {
+      fail('esa.jsonc 的 assets.directory 应为 ./dist。')
+    }
+    if (config.assets?.notFoundStrategy !== 'singlePageApplication') {
+      fail('esa.jsonc 的 assets.notFoundStrategy 应为 singlePageApplication。')
+    }
+  }
+}
+
+if (await exists(path.join(root, 'public/CNAME'))) {
+  fail('public/CNAME 是 GitHub Pages 专用配置，本项目使用阿里云 ESA Pages，不应存在。')
+}
+if (await exists(path.join(root, '.github/workflows/pages.yml'))) {
+  fail('不应保留 GitHub Pages 部署工作流 .github/workflows/pages.yml。')
 }
 
 const resourceFiles = [
