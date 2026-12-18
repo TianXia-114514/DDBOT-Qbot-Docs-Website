@@ -18,7 +18,7 @@ Vue 3 · Vite · 阿里云 ESA Pages
 
 本仓库是 [ddbot.ocsp.vip](https://ddbot.ocsp.vip) 的源代码与文档内容，面向公开 QQ 机器人的群主、管理员和普通用户。内容覆盖添加机器人、主动消息与群权限、B 站订阅、群内设置、常见问题以及运营协议。
 
-本站是纯静态站点，不包含 DDBOT 服务端、机器人后端或 B 站登录配置；文档内容整理自 [DDBOT 上游文档](https://kizunerwe.github.io/DDBOT-WSa-docs/)，并按公开 QQ 机器人的实际使用方式重新组织。
+本站是纯静态站点，不包含 DDBOT 服务端、机器人后端或其他第三方平台的登录配置；文档内容整理自 [DDBOT 上游文档](https://kizunerwe.github.io/DDBOT-WSa-docs/)，并按公开 QQ 机器人的实际使用方式重新组织。
 
 ## 当前状态
 
@@ -28,7 +28,6 @@ Vue 3 · Vite · 阿里云 ESA Pages
 | 接入中平台 | 微博、抖音、YouTube、小红书及其他平台（维护人员正在加紧接入） |
 | 当前公开机器人 | 昵称 `zakou~`，QQ `4012463783`，另有 2 个预留机器人席位 |
 | 推送前提 | 机器人侧需开启**主动消息**；`@全体成员` 需群主将机器人设为**群管理员** |
-| B 站推送账号 | UID `3747583379901085`；拉黑该账号后无法正常推送 |
 
 ## 特性
 
@@ -222,7 +221,8 @@ docs-website/
 
 - 站点与文档问题：[GitHub Issues](https://github.com/TianXia-114514/DDBOT-Qbot-Docs-Website/issues)
 - DDBOT 项目交流群：`980848391`（推荐）；`755612788`（已满）
-- DDBOT 上游项目：[cnxysoft/DDBOT-WSa](https://github.com/cnxysoft/DDBOT-WSa)
+- DDBOT-WSa 项目：[cnxysoft/DDBOT-WSa](https://github.com/cnxysoft/DDBOT-WSa)
+- DDBOT 原项目：[Sora233/DDBOT](https://github.com/Sora233/DDBOT)
 
 > 以上两个交流群属于 **DDBOT 项目**，不是本站或本机器人的官方群。DDBOT 功能、上游文档或开源项目问题，请同时参考上游项目的 Issues 与文档。
 
