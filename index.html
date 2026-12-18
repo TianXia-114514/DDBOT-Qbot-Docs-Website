@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#2fb2e0" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1a2b" media="(prefers-color-scheme: dark)" />
+    <meta name="description" content="DDBOT 公开 QQ 官方机器人使用文档：订阅命令、平台指南、主动消息与群权限说明。" />
+    <meta property="og:title" content="DDBOT 文档站 · QQ 官方机器人使用文档" />
+    <meta property="og:description" content="面向 DDBOT 公开 QQ 官方机器人使用者的中文文档站。" />
+    <meta property="og:type" content="website" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
+    <title>DDBOT 文档站 · QQ 官方机器人使用文档</title>
+    <!-- 在首屏脚本执行前恢复主题，避免深浅色闪烁 -->
+    <script>
+      ;(function () {
+        try {
+          var saved = localStorage.getItem('ddbot-docs-theme')
+          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+          var theme = saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light'
+          document.documentElement.setAttribute('data-theme', theme)
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light')
+        }
+      })()
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

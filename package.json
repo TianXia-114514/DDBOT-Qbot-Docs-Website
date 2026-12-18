@@ -1,0 +1,31 @@
+{
+  "name": "ddbot-qbot-docs-website",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DDBOT 公开 QQ 官方机器人文档站（Vue 3 + Vite 纯静态站点）",
+  "engines": {
+    "node": "^20.19.0 || >=22.12.0"
+  },
+  "scripts": {
+    "qr": "node scripts/generate-qr.mjs",
+    "avatars": "node scripts/fetch-avatars.mjs",
+    "predev": "node scripts/generate-qr.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/generate-qr.mjs",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "node scripts/check-site.mjs",
+    "verify": "npm run check && npm run build"
+  },
+  "dependencies": {
+    "marked": "^15.0.12",
+    "qrcode": "^1.5.4",
+    "vue": "^3.5.48",
+    "vue-router": "^4.6.5"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "vite": "^8.4.4"
+  }
+}
