@@ -23,11 +23,6 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer))
 
 <template>
   <div class="bot-section">
-    <p class="bot-section-note">
-      目前开放 <strong>{{ bots.length }}</strong> 个机器人，并预留
-      <strong>{{ reservedBotSlots }}</strong> 个展示席位；后续新增机器人会继续放在这里。
-    </p>
-
     <div class="bot-grid">
       <article v-for="bot in bots" :key="bot.id" class="bot-card">
         <div class="bot-main">
@@ -42,28 +37,11 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer))
             />
             <div class="bot-identity">
               <span class="status-pill"><i class="status-dot" />已开放</span>
-              <h3 class="bot-name">{{ bot.name }}</h3>
-              <p class="bot-ids">QQ：{{ bot.qq }}<span class="dot">·</span>AppID：{{ bot.appid }}</p>
+              <h3 class="bot-name"><span class="bot-field-label">昵称：</span>{{ bot.name }}</h3>
+              <p class="bot-ids">QQ：{{ bot.qq }}</p>
             </div>
           </div>
 
-          <p class="bot-note">{{ bot.note }}</p>
-
-          <div class="bot-actions">
-            <a
-              class="btn btn-primary btn-small"
-              :href="bot.inviteUrl"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <Icon name="plus" :size="16" />
-              打开邀请链接
-            </a>
-            <button type="button" class="btn btn-ghost btn-small" @click="copyQQ(bot)">
-              <Icon :name="copiedId === bot.id ? 'check' : 'copy'" :size="15" />
-              {{ copiedId === bot.id ? '已复制 QQ 号' : '复制 QQ 号' }}
-            </button>
-          </div>
         </div>
 
         <figure class="bot-qr">
@@ -76,6 +54,29 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer))
           />
           <figcaption>使用 QQ 扫码，添加到群聊</figcaption>
         </figure>
+
+        <div v-if="bot.notes?.length" class="bot-notes">
+          <span class="bot-notes-title">注意事项</span>
+          <ol>
+            <li v-for="(note, index) in bot.notes" :key="index">{{ note }}</li>
+          </ol>
+        </div>
+
+        <div class="bot-actions">
+          <a
+            class="btn btn-primary btn-small"
+            :href="bot.inviteUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Icon name="plus" :size="16" />
+            打开邀请链接
+          </a>
+          <button type="button" class="btn btn-ghost btn-small" @click="copyQQ(bot)">
+            <Icon :name="copiedId === bot.id ? 'check' : 'copy'" :size="15" />
+            {{ copiedId === bot.id ? '已复制 QQ 号' : '复制 QQ 号' }}
+          </button>
+        </div>
       </article>
 
       <article v-for="slot in reservedBotSlots" :key="`slot-${slot}`" class="bot-card bot-placeholder">

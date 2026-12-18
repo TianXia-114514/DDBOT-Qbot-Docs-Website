@@ -28,7 +28,7 @@ function onGlobalKeydown(event) {
 }
 
 function onScroll() {
-  showBackTop.value = window.scrollY > 520
+  showBackTop.value = window.scrollY > 0
 }
 
 function backToTop() {

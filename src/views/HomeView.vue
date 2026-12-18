@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { allDocs } from '../data/docs.js'
 import { bots } from '../data/bots.js'
@@ -8,9 +8,27 @@ import { assetUrl } from '../utils/assets.js'
 import BotSlots from '../components/BotSlots.vue'
 import Icon from '../components/Icon.vue'
 
-const primaryBot = computed(() => bots[0] || null)
 const platformDocs = computed(() => allDocs.filter((doc) => doc.section === 'platforms'))
-const docCount = allDocs.length
+const HERO_MIN_SLIDES = 3
+
+const heroSlides = computed(() => {
+  const placeholderCount = Math.max(0, HERO_MIN_SLIDES - bots.length)
+  const placeholdersBefore = Math.ceil(placeholderCount / 2)
+  const placeholders = Array.from({ length: placeholderCount }, (_, index) => ({
+    key: `hero-slot-${index}`,
+    type: 'placeholder',
+  }))
+  return [
+    ...placeholders.slice(0, placeholdersBefore),
+    ...bots.map((bot) => ({ key: `hero-bot-${bot.id}`, type: 'bot', bot })),
+    ...placeholders.slice(placeholdersBefore),
+  ]
+})
+
+const heroStartIndex = computed(() => {
+  const index = heroSlides.value.findIndex((slide) => slide.type === 'bot')
+  return index >= 0 ? index : 0
+})
 
 const guideLinks = [
   {
@@ -73,13 +91,6 @@ const essentials = [
   },
 ]
 
-const stats = [
-  { value: String(bots.length), label: '当前开放机器人', hint: '扫码添加到群聊' },
-  { value: String(site.groups.length), label: 'DDBOT 项目交流群', hint: '项目群，非本站官方群' },
-  { value: String(docCount), label: '篇使用文档', hint: '按主题持续整理' },
-  { value: '免费', label: '公开提供服务', hint: '不得用于盈利' },
-]
-
 function platformIcon(slug) {
   const icons = {
     bilibili: 'broadcast',
@@ -104,8 +115,151 @@ function scrollToBots() {
   document.getElementById('bots')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
 
-onMounted(() => {
+const carouselEl = ref(null)
+const isDragging = ref(false)
+
+let dragState = null
+let suppressClick = false
+let suppressClickTimer = 0
+let coverflowFrame = 0
+
+function getCarouselCards() {
+  return carouselEl.value ? Array.from(carouselEl.value.querySelectorAll('.hero-bot-card')) : []
+}
+
+function centerOffset(card) {
+  const el = carouselEl.value
+  if (!el) return 0
+  return card.offsetLeft + card.offsetWidth / 2 - (el.scrollLeft + el.clientWidth / 2)
+}
+
+function nearestCardIndex() {
+  const cards = getCarouselCards()
+  let nearestIndex = 0
+  let nearestDistance = Number.POSITIVE_INFINITY
+  cards.forEach((card, index) => {
+    const distance = Math.abs(centerOffset(card))
+    if (distance < nearestDistance) {
+      nearestDistance = distance
+      nearestIndex = index
+    }
+  })
+  return nearestIndex
+}
+
+function centerCard(index, behavior = 'smooth') {
+  const el = carouselEl.value
+  const cards = getCarouselCards()
+  if (!el || !cards.length) return
+  const card = cards[Math.min(Math.max(index, 0), cards.length - 1)]
+  el.scrollTo({
+    left: card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2,
+    behavior,
+  })
+}
+
+function updateCoverflow() {
+  const el = carouselEl.value
+  if (!el) return
+  const center = el.scrollLeft + el.clientWidth / 2
+  getCarouselCards().forEach((card) => {
+    const delta = (card.offsetLeft + card.offsetWidth / 2 - center) / card.offsetWidth
+    const offset = Math.max(-2, Math.min(2, delta))
+    const depth = Math.min(2, Math.abs(offset))
+    const angle = Math.max(-42, Math.min(42, offset * 30))
+    const scale = 1 - depth * 0.055
+    card.style.transform = `translateZ(${(-depth * 46).toFixed(1)}px) rotateY(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)})`
+    card.style.zIndex = String(20 - Math.round(depth * 4))
+  })
+}
+
+function scheduleCoverflowUpdate() {
+  if (coverflowFrame) return
+  coverflowFrame = window.requestAnimationFrame(() => {
+    coverflowFrame = 0
+    updateCoverflow()
+  })
+}
+
+function scrollCarousel(direction) {
+  centerCard(nearestCardIndex() + direction)
+}
+
+function stopPointerTracking() {
+  window.removeEventListener('pointermove', onPointerMove)
+  window.removeEventListener('pointerup', onPointerEnd)
+  window.removeEventListener('pointercancel', onPointerEnd)
+}
+
+function onPointerDown(event) {
+  if (event.pointerType !== 'mouse' || event.button !== 0 || !carouselEl.value || dragState) return
+  window.clearTimeout(suppressClickTimer)
+  suppressClickTimer = 0
+  suppressClick = false
+  dragState = {
+    pointerId: event.pointerId,
+    startX: event.clientX,
+    startScroll: carouselEl.value.scrollLeft,
+    moved: false,
+  }
+  window.addEventListener('pointermove', onPointerMove, { passive: false })
+  window.addEventListener('pointerup', onPointerEnd)
+  window.addEventListener('pointercancel', onPointerEnd)
+}
+
+function onPointerMove(event) {
+  if (!dragState || event.pointerId !== dragState.pointerId) return
+  const delta = event.clientX - dragState.startX
+  if (!dragState.moved && Math.abs(delta) < 5) return
+  if (!dragState.moved) {
+    dragState.moved = true
+    isDragging.value = true
+  }
+  event.preventDefault()
+  if (carouselEl.value) carouselEl.value.scrollLeft = dragState.startScroll - delta
+  scheduleCoverflowUpdate()
+}
+
+function onPointerEnd(event) {
+  if (!dragState || event.pointerId !== dragState.pointerId) return
+  const moved = dragState.moved
+  dragState = null
+  isDragging.value = false
+  stopPointerTracking()
+  if (!moved) return
+  suppressClick = true
+  window.clearTimeout(suppressClickTimer)
+  suppressClickTimer = window.setTimeout(() => {
+    suppressClick = false
+    suppressClickTimer = 0
+  }, 250)
+  centerCard(nearestCardIndex())
+}
+
+function onWindowClickCapture(event) {
+  if (!suppressClick) return
+  event.preventDefault()
+  event.stopPropagation()
+  suppressClick = false
+  window.clearTimeout(suppressClickTimer)
+  suppressClickTimer = 0
+}
+
+onMounted(async () => {
   document.title = 'DDBOT 文档站 · QQ 官方机器人使用文档'
+  await nextTick()
+  centerCard(heroStartIndex.value, 'auto')
+  updateCoverflow()
+  window.addEventListener('resize', scheduleCoverflowUpdate)
+  window.addEventListener('click', onWindowClickCapture, true)
+})
+
+onBeforeUnmount(() => {
+  stopPointerTracking()
+  window.removeEventListener('resize', scheduleCoverflowUpdate)
+  window.removeEventListener('click', onWindowClickCapture, true)
+  window.clearTimeout(suppressClickTimer)
+  if (coverflowFrame) window.cancelAnimationFrame(coverflowFrame)
 })
 </script>
 
@@ -148,69 +302,79 @@ onMounted(() => {
 
         <ul class="hero-points">
           <li><Icon name="check" :size="15" />QQ 官方机器人</li>
-          <li><Icon name="check" :size="15" />当前仅 B 站订阅</li>
+          <li><Icon name="check" :size="15" />订阅推送</li>
           <li><Icon name="check" :size="15" />免费公益提供</li>
         </ul>
       </div>
 
-      <aside v-if="primaryBot" class="hero-side" aria-label="当前开放机器人">
-        <div class="hero-bot-card">
-          <div class="hero-bot-top">
-            <img
-              class="hero-bot-avatar"
-              :src="assetUrl(primaryBot.avatar)"
-              :alt="`${primaryBot.name}头像`"
-              width="58"
-              height="58"
-            />
-            <div class="hero-bot-text">
-              <span class="hero-bot-label">当前开放机器人</span>
-              <h2>{{ primaryBot.name }}</h2>
-              <p>QQ {{ primaryBot.qq }}</p>
-            </div>
-            <span class="hero-badge">已开放</span>
-          </div>
+      <aside class="hero-side" aria-label="公开机器人展示">
+        <div
+          ref="carouselEl"
+          class="hero-carousel"
+          :class="{ 'is-dragging': isDragging }"
+          role="region"
+          aria-label="公开机器人展示，可左右拖动或使用方向键查看"
+          tabindex="0"
+          @scroll.passive="scheduleCoverflowUpdate"
+          @pointerdown="onPointerDown"
+          @dragstart.prevent
+          @keydown.left.prevent="scrollCarousel(-1)"
+          @keydown.right.prevent="scrollCarousel(1)"
+        >
+          <article
+            v-for="slide in heroSlides"
+            :key="slide.key"
+            class="hero-bot-card"
+            :class="{ 'hero-bot-placeholder': slide.type === 'placeholder' }"
+          >
+            <template v-if="slide.type === 'bot'">
+              <div class="hero-bot-top">
+                <img
+                  class="hero-bot-avatar"
+                  :src="assetUrl(slide.bot.avatar)"
+                  :alt="`${slide.bot.name}头像`"
+                  width="58"
+                  height="58"
+                  draggable="false"
+                />
+                <div class="hero-bot-text">
+                  <span class="hero-bot-label">当前开放机器人</span>
+                  <h2><span class="hero-bot-field-label">昵称：</span>{{ slide.bot.name }}</h2>
+                  <p>QQ 号：{{ slide.bot.qq }}</p>
+                </div>
+                <span class="hero-badge">已开放</span>
+              </div>
 
-          <div class="hero-qr-frame">
-            <img
-              :src="assetUrl(primaryBot.qr)"
-              :alt="`扫码添加${primaryBot.name}到群聊`"
-              width="184"
-              height="184"
-            />
-          </div>
-          <p class="hero-bot-tip">手机 QQ 扫码，添加到群聊</p>
+              <div class="hero-qr-frame">
+                <img
+                  :src="assetUrl(slide.bot.qr)"
+                  :alt="`扫码添加${slide.bot.name}到群聊`"
+                  width="184"
+                  height="184"
+                  draggable="false"
+                />
+              </div>
+              <p class="hero-bot-tip">手机 QQ 扫码，添加到群聊</p>
 
-          <div class="hero-bot-meta">
-            <span>AppID {{ primaryBot.appid }}</span>
-            <RouterLink to="/guide/add-bot">
-              添加说明
-              <Icon name="arrow-right" :size="14" />
-            </RouterLink>
-          </div>
+              <div class="hero-bot-meta">
+                <span>AppID：{{ slide.bot.appid }}</span>
+                <RouterLink to="/guide/add-bot">
+                  添加说明
+                  <Icon name="arrow-right" :size="14" />
+                </RouterLink>
+              </div>
+            </template>
+
+            <template v-else>
+              <span class="placeholder-icon"><Icon name="plus" :size="24" /></span>
+              <span class="hero-bot-label">预留席位</span>
+              <h2>等待新机器人</h2>
+              <p>后续新增的公开机器人会展示在这里。</p>
+            </template>
+          </article>
         </div>
+
       </aside>
-    </section>
-
-    <section class="overview-card" aria-labelledby="overview-title">
-      <div class="section-heading">
-        <div class="section-heading-main">
-          <span class="section-icon"><Icon name="sparkles" :size="19" /></span>
-          <div>
-            <p class="section-eyebrow">站点概览</p>
-            <h2 id="overview-title">一眼了解本站推送服务</h2>
-          </div>
-        </div>
-        <p class="section-note">使用前建议先阅读主动消息与群权限说明。</p>
-      </div>
-
-      <div class="stats-grid">
-        <div v-for="item in stats" :key="item.label" class="stat-cell">
-          <strong>{{ item.value }}</strong>
-          <span>{{ item.label }}</span>
-          <small>{{ item.hint }}</small>
-        </div>
-      </div>
     </section>
 
     <section class="content-section" aria-labelledby="start-title">
@@ -322,28 +486,6 @@ onMounted(() => {
             <span v-for="tag in doc.tags.slice(0, 4)" :key="tag">{{ tag }}</span>
           </div>
         </RouterLink>
-      </div>
-    </section>
-
-    <section class="content-section relation-section" aria-labelledby="relation-title">
-      <div class="relation-card">
-        <span class="relation-icon"><Icon name="shield" :size="20" /></span>
-        <div class="relation-copy">
-          <span class="relation-eyebrow">独立运营声明</span>
-          <h2 id="relation-title">本站与 DDBOT 项目相互独立</h2>
-          <p>
-            本站及本机器人服务由 <strong>{{ site.company.name }}</strong> 独立提供，
-            与 DDBOT 项目及其作者、维护者不存在所属关系；仅面向不方便自行部署的用户提供公益性公开服务。
-          </p>
-          <p>
-            本站不收取费用，也不得用于盈利。DDBOT 项目交流群属于 DDBOT 项目，
-            不是本站或本机器人的官方群。
-          </p>
-          <RouterLink class="section-link relation-link" to="/legal/about">
-            查看运营与独立性声明
-            <Icon name="arrow-right" :size="15" />
-          </RouterLink>
-        </div>
       </div>
     </section>
 
