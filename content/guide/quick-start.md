@@ -69,6 +69,6 @@ tags: 入门, 添加机器人, 主动消息
 
 ## 遇到问题
 
-如果 `/watch` 没有反应、收不到推送或 @全体不生效，请查看[常见问题](/guide/faq)。仍然无法解决时，可以到[开源与社群](/legal/open-source)页面找到本站 GitHub Issues 或 DDBOT 项目交流群（属于 DDBOT 项目，非本站官方群）。
+如果 `/watch` 没有反应、收不到推送或 @全体不生效，请查看[常见问题](/guide/faq)。仍然无法解决时，可以到[开源与社群](/legal/open-source)页面找到本站 GitHub Issues 或 DD与BOT交流群（属于 DDBOT 项目，非本站官方群）。
 
 <!-- 指引图片预留（稍后提供）：overview-flow.png —— 添加机器人 → 确认主动消息 → /watch 订阅 → 等待推送 的流程图；提供后替换此注释为 ![快速开始流程](/images/guides/overview-flow.png)。 -->

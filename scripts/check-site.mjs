@@ -153,7 +153,7 @@ const requiredPhrases = [
   '维护人员正在加紧接入',
   '不存在所属关系',
   '公益性公开服务',
-  'DDBOT 项目交流群',
+  'DD与BOT交流群',
   '上海睿尔智创网络科技有限公司',
 ]
 for (const phrase of requiredPhrases) {
@@ -177,8 +177,8 @@ for (const value of [
 if (joinedContent.includes('DDBOT 社群')) {
   fail('文档中不应再使用“DDBOT 社群”作为服务主体，应写运营公司或 DDBOT 项目。')
 }
-if (joinedContent.includes('DDBOT 交流群')) {
-  fail('交流群应写作“DDBOT 项目交流群”，并注明其属于 DDBOT 项目。')
+if (/DDBOT\s*(?:项目)?交流群/.test(joinedContent)) {
+  fail('交流群应写作“DD与BOT交流群”，并注明其属于 DDBOT 项目。')
 }
 
 const botsSource = await readFile(path.join(root, 'src/data/bots.js'), 'utf8')

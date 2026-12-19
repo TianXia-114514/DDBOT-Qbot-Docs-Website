@@ -220,7 +220,7 @@ docs-website/
 ## 交流与反馈
 
 - 站点与文档问题：[GitHub Issues](https://github.com/TianXia-114514/DDBOT-Qbot-Docs-Website/issues)
-- DDBOT 项目交流群：`980848391`（推荐）；`755612788`（已满）
+- DD与BOT交流群：`980848391`（推荐）；`755612788`（已满）
 - DDBOT-WSa 项目：[cnxysoft/DDBOT-WSa](https://github.com/cnxysoft/DDBOT-WSa)
 - DDBOT 原项目：[Sora233/DDBOT](https://github.com/Sora233/DDBOT)
 
