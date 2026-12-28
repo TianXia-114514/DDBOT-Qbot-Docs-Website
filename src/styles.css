@@ -1715,11 +1715,7 @@ kbd {
 
 @media (min-width: 1220px) {
   .docs-layout {
-    grid-template-columns: 248px minmax(0, 1fr) 188px;
-  }
-
-  .doc-toc {
-    display: block;
+    grid-template-columns: 248px minmax(0, 1fr);
   }
 }
 
@@ -2980,6 +2976,10 @@ kbd {
     padding: 20px 16px 48px;
   }
 
+  .site-footer {
+    padding: 6px 16px 26px;
+  }
+
   .hero-card {
     grid-template-columns: minmax(0, 1fr);
     gap: 24px;
@@ -3290,4 +3290,136 @@ kbd {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+
+
+/* 文档内的机器人卡片：沿用首页机器人卡片的紧凑竖排版式，宽度随内容收敛 */
+.doc-bot-slot {
+  width: 100%;
+  margin: 4px 0 26px;
+}
+
+.doc-bot-slot .bot-card {
+  width: min(100%, 300px);
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--card-soft);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.doc-bot-slot .bot-main {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.doc-bot-slot .bot-head {
+  gap: 10px;
+}
+
+.doc-bot-slot .bot-avatar {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+}
+
+.doc-bot-slot .bot-name {
+  font-size: 14.5px;
+}
+
+.doc-bot-slot .bot-qr {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  margin-top: 14px;
+}
+
+.doc-bot-slot .bot-qr img {
+  width: min(100%, 188px);
+  height: auto;
+  padding: 8px;
+  border-color: rgba(14, 165, 233, 0.14);
+  border-radius: 16px;
+  box-shadow: 0 8px 22px rgba(16, 85, 140, 0.1);
+}
+
+.doc-bot-slot .bot-qr figcaption {
+  margin-top: 8px;
+  font-size: 11px;
+}
+
+.doc-bot-slot .bot-notes {
+  grid-column: 1;
+  grid-row: 3;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.doc-bot-slot .bot-notes-title {
+  margin-bottom: 5px;
+}
+
+.doc-bot-slot .bot-notes ol {
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+.doc-bot-slot .bot-actions {
+  grid-column: 1;
+  grid-row: 4;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.doc-bot-slot .bot-actions .btn {
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 9px 12px;
+  font-size: 12px;
+}
+
+/* 文档正文的链接样式会覆盖按钮文字颜色，这里按按钮规则还原 */
+.doc-bot-slot a {
+  text-decoration: none;
+}
+
+.doc-bot-slot .btn-primary {
+  color: #fff;
+}
+
+.doc-bot-slot .btn-primary:hover {
+  color: #fff;
+}
+
+.doc-bot-slot .btn-ghost {
+  color: var(--text-soft);
+}
+
+.doc-bot-slot .btn-ghost:hover {
+  color: var(--primary-strong);
+}
+
+/* 本页目录已并入左侧栏 */
+.sidebar-toc {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+
+.sidebar-toc .sidebar-section-title {
+  margin-bottom: 6px;
+}
+
+.sidebar-toc .toc-nav {
+  border-left-color: transparent;
+}
+
+.sidebar-toc .toc-link {
+  padding: 5px 8px 5px 10px;
+}
+
+.sidebar-toc .toc-top {
+  margin-top: 6px;
 }

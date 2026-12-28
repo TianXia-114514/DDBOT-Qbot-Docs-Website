@@ -41,7 +41,7 @@ status: 维护人员正在加紧接入
 
 ## 提醒调整
 
-- @全体成员或 @特定成员：[@ 提醒设置](/settings/mentions)
+- @全体成员：[@ 提醒设置](/settings/mentions)
 - 文本关键词过滤：[/settings/filters](/settings/filters)
 - 开播相关提醒不适用于微博；微博只支持其动态类型。
 

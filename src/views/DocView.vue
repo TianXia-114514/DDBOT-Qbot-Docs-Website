@@ -6,6 +6,8 @@ import { renderMarkdown } from '../utils/markdown.js'
 import { copyText } from '../utils/clipboard.js'
 import DocsSidebar from '../components/DocsSidebar.vue'
 import Icon from '../components/Icon.vue'
+import BotCard from '../components/BotCard.vue'
+import { bots } from '../data/bots.js'
 
 const route = useRoute()
 const sidebarOpen = ref(false)
@@ -23,6 +25,10 @@ const adjacent = computed(() =>
   doc.value ? getAdjacentDoc(doc.value.path) : { prev: null, next: null },
 )
 const sectionMeta = computed(() => SECTIONS.find((item) => item.id === doc.value?.section))
+const slotBot = computed(() => {
+  const id = doc.value?.source.match(/data-bot="([^"]+)"/)?.[1]
+  return id ? bots.find((bot) => bot.id === id) || null : null
+})
 
 function setupObserver() {
   observer?.disconnect()
@@ -121,7 +127,14 @@ onBeforeUnmount(() => {
     </div>
 
     <div class="docs-layout">
-      <DocsSidebar :open="sidebarOpen" @close="sidebarOpen = false" />
+      <DocsSidebar
+        :open="sidebarOpen"
+        :toc="rendered.toc"
+        :active-toc-id="activeTocId"
+        @close="sidebarOpen = false"
+        @toc-select="scrollToToc"
+        @toc-top="scrollDocTop"
+      />
 
       <div class="doc-main">
         <nav class="breadcrumbs" aria-label="面包屑导航">
@@ -161,6 +174,9 @@ onBeforeUnmount(() => {
             @click="onContentClick"
             v-html="rendered.html"
           />
+          <Teleport v-if="slotBot" defer to=".doc-bot-slot">
+            <BotCard :bot="slotBot" />
+          </Teleport>
         </article>
 
         <nav v-if="adjacent.prev || adjacent.next" class="doc-pager" aria-label="文档翻页">
@@ -185,26 +201,6 @@ onBeforeUnmount(() => {
         </nav>
       </div>
 
-      <aside class="doc-toc" aria-label="本页目录">
-        <p class="toc-title">本页目录</p>
-        <nav v-if="rendered.toc.length" class="toc-nav">
-          <button
-            v-for="item in rendered.toc"
-            :key="item.id"
-            type="button"
-            class="toc-link"
-            :class="{ active: activeTocId === item.id, 'toc-sub': item.level === 3 }"
-            @click="scrollToToc(item.id)"
-          >
-            {{ item.title }}
-          </button>
-        </nav>
-        <p v-else class="toc-empty">本页没有小节</p>
-        <a class="toc-top" href="#" @click.prevent="scrollDocTop">
-          <Icon name="arrow-up" :size="14" />
-          回到顶部
-        </a>
-      </aside>
     </div>
   </div>
 

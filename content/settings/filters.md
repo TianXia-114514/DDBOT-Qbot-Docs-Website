@@ -95,7 +95,6 @@ DDBOT 支持对订阅对象的内容进行过滤。过滤主要作用于动态�
 
 1. `/list` 确认订阅存在；
 2. `/config filter show <主播ID>` 查看过滤；
-3. `/config at <主播ID> show` 查看 @ 设置；
-4. 参考[常见问题](/guide/faq)。
+3. 参考[常见问题](/guide/faq)。
 
 <!-- 指引图片预留（稍后提供）：filter-config.png —— 群内执行 filter type 或 filter show 的回复示意。提供后替换此注释为对应的 Markdown 图片。 -->

@@ -37,7 +37,7 @@ YouTube 后续将支持订阅频道。订阅对象可以是频道的 `UC` 开头
 
 ## 提醒调整
 
-- @全体成员或 @特定成员：[@ 提醒设置](/settings/mentions)
+- @全体成员：[@ 提醒设置](/settings/mentions)
 - 关键词过滤：[/settings/filters](/settings/filters)
 
 ## 注意事项

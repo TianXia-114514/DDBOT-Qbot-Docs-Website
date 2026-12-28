@@ -43,7 +43,7 @@ status: 维护人员正在加紧接入
 
 ## 提醒调整
 
-- @全体成员或 @特定成员：[@ 提醒设置](/settings/mentions)
+- @全体成员：[@ 提醒设置](/settings/mentions)
 - 动态类型或关键词过滤：[/settings/filters](/settings/filters)
 
 ## 注意事项

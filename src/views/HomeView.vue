@@ -65,7 +65,7 @@ const essentials = [
   {
     title: '开启主动消息',
     description:
-      '正常推送依赖机器人侧的主动消息能力。未开启或可用额度不足时，开播、动态等提醒可能无法送达。',
+      '正常推送依赖机器人侧的主动消息能力。未开启时，开播、动态等提醒可能无法送达。',
     to: '/guide/active-messages',
     icon: 'message',
     tone: 'blue',

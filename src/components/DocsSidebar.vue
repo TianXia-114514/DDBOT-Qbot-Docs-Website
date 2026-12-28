@@ -6,8 +6,10 @@ import Icon from './Icon.vue'
 
 defineProps({
   open: { type: Boolean, default: false },
+  toc: { type: Array, default: () => [] },
+  activeTocId: { type: String, default: '' },
 })
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'toc-select', 'toc-top'])
 const route = useRoute()
 
 function close() {
@@ -46,6 +48,26 @@ function close() {
         </RouterLink>
       </section>
     </nav>
+
+    <section v-if="toc.length" class="sidebar-toc" aria-label="本页目录">
+      <p class="sidebar-section-title">本页目录</p>
+      <nav class="toc-nav">
+        <button
+          v-for="item in toc"
+          :key="item.id"
+          type="button"
+          class="toc-link"
+          :class="{ active: activeTocId === item.id, 'toc-sub': item.level === 3 }"
+          @click="emit('toc-select', item.id); close()"
+        >
+          {{ item.title }}
+        </button>
+      </nav>
+      <button type="button" class="toc-top" @click="emit('toc-top'); close()">
+        <Icon name="arrow-up" :size="14" />
+        回到顶部
+      </button>
+    </section>
 
     <div class="sidebar-foot">
       <a :href="site.projectUrl" target="_blank" rel="noopener noreferrer">

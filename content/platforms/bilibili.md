@@ -46,7 +46,7 @@ DDBOT 支持订阅 B 站主播的直播和动态提醒。每个群的订阅相�
 
 ## 提醒调整
 
-- 开播时 @全体成员或 @特定成员：[@ 提醒设置](/settings/mentions)
+- 开播时 @全体成员：[@ 提醒设置](/settings/mentions)
 - 标题变更重新推送、下播提醒、增强推送：[/settings/notify-switches](/settings/notify-switches)
 - 按动态类型或关键词过滤：[/settings/filters](/settings/filters)
 
